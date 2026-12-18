@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "amec-dot-dev",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "amec.dev", "custom_domain": true },
+    { "pattern": "www.amec.dev", "custom_domain": true }
+  ]
+}

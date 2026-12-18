@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title={`404 — ${SITE.name}`} currentPath="/404">
+  <section class="not-found panel">
+    <span class="not-found__code mono">404</span>
+    <h1>That page isn’t on the grid.</h1>
+    <p>
+      It might have moved when I rebuilt <code>amec.dev</code>, or it never existed in the first place.
+    </p>
+    <div class="not-found__actions">
+      <a href="/" class="keycap keycap--amber">← back home</a>
+      <button type="button" class="keycap" data-open-command-bar>open ⌘K</button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 520px;
+    margin: 3rem auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .not-found__code {
+    font-size: 0.9rem;
+    color: var(--amber);
+  }
+
+  .not-found h1 {
+    font-size: 1.75rem;
+  }
+
+  .not-found p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+  }
+
+  .not-found code {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+
+  .not-found__actions {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.65rem;
+  }
+</style>

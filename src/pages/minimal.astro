@@ -1,0 +1,562 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IcosahedronMark from '../components/IcosahedronMark.astro';
+import PixelAvatar from '../components/PixelAvatar.astro';
+import { SITE, PROJECTS, EXPERIENCE, LINKS } from '../data/site';
+---
+
+<BaseLayout title={`${SITE.name} — Minimal`} currentPath="/minimal">
+  <div class="swiss-col">
+    <!-- Framed interactive dot-grid hero band -->
+    <section class="swiss-hero panel" id="swiss-hero" aria-label="Introduction">
+      <canvas id="swiss-ripple" class="swiss-ripple" aria-hidden="true"></canvas>
+
+      <div class="swiss-hero__content">
+        <div class="swiss-hero__top">
+          <div class="swiss-crest">
+            <PixelAvatar size={60} radius="50%" id="avatar-toggle" />
+            <div class="swiss-crest__meta">
+              <span class="swiss-name">{SITE.name}</span>
+              <span class="swiss-role mono">{SITE.role}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="swiss-icosa-btn"
+            id="swiss-icosa-btn"
+            aria-label="Send warm amber ripple across dot grid"
+            title="Click to pulse the dot grid"
+          >
+            <IcosahedronMark size={40} />
+          </button>
+        </div>
+
+        <h1 class="swiss-title">
+          Building calm, <span class="swiss-accent">tactile</span> software on the web.
+        </h1>
+
+        <p class="swiss-lead">
+          By day I’m a full-stack developer at National Services Group, connecting HubSpot with
+          internal tools and building custom software. Outside of work, I build indie apps under
+          <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="inline-link">httpixels</a>
+          — including
+          <a href="https://about.entries.cc" target="_blank" rel="noopener noreferrer" class="inline-link">Entries</a>,
+          <a href="https://httpixels.com/moonbeam" target="_blank" rel="noopener noreferrer" class="inline-link">Moonbeam</a>,
+          and Pushpin (in progress).
+        </p>
+
+        <div class="swiss-actions">
+          <a href="/now" class="keycap keycap--amber">
+            <span class="led led--live" aria-hidden="true"></span>
+            <span>/now</span>
+          </a>
+          <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="keycap">
+            <span>httpixels.com ↗</span>
+          </a>
+          <button type="button" class="keycap" data-open-command-bar>
+            <span>⌘K</span>
+          </button>
+          <button type="button" class="keycap" id="sfx-toggle-btn" data-sfx-toggle aria-pressed="true">
+            <span class="led led--amber" id="sfx-led" aria-hidden="true"></span>
+            <span>sfx</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Building -->
+    <section class="swiss-section" aria-labelledby="building-heading">
+      <div class="swiss-head">
+        <h2 id="building-heading">Building</h2>
+        <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="mono">
+          httpixels.com ↗
+        </a>
+      </div>
+
+      <div class="swiss-list">
+        {
+          PROJECTS.map((project) => {
+            const isLive = Boolean(project.href);
+            const Tag = isLive ? 'a' : 'div';
+            return (
+              <Tag
+                href={project.href}
+                target={isLive ? '_blank' : undefined}
+                rel={isLive ? 'noopener noreferrer' : undefined}
+                class:list={['swiss-row', !isLive && 'swiss-row--wip']}
+              >
+                <div class="swiss-row__left">
+                  <div class="swiss-row__title">
+                    <h3>{project.name}</h3>
+                    <span class="swiss-row__sub">{project.tagline}</span>
+                  </div>
+                  <p class="swiss-row__desc">{project.description}</p>
+                </div>
+                <div class="swiss-row__right mono">
+                  <span class="swiss-row__status">
+                    <span
+                      class:list={['led', project.name === 'Entries' ? 'led--live' : 'led--amber']}
+                      aria-hidden="true"
+                    ></span>
+                    <span>{project.status}</span>
+                  </span>
+                  <span class="swiss-row__domain">
+                    {project.domainLabel}{isLive ? ' ↗' : ''}
+                  </span>
+                </div>
+              </Tag>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="swiss-section" aria-labelledby="experience-heading">
+      <div class="swiss-head">
+        <h2 id="experience-heading">Experience</h2>
+        <a href="https://www.linkedin.com/in/amecv/" target="_blank" rel="noopener noreferrer" class="mono">
+          LinkedIn ↗
+        </a>
+      </div>
+
+      <div class="swiss-list">
+        {
+          EXPERIENCE.map((item) => (
+            <div class="swiss-exp-row">
+              <span class="mono swiss-exp-row__period">{item.period}</span>
+              <div>
+                <div class="swiss-exp-row__title">
+                  <strong>{item.company}</strong>
+                  <span class="swiss-exp-row__role">{item.role}</span>
+                </div>
+                <p class="swiss-exp-row__desc">{item.summary}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Elsewhere -->
+    <section class="swiss-section" aria-labelledby="elsewhere-heading">
+      <div class="swiss-head">
+        <h2 id="elsewhere-heading">Elsewhere</h2>
+        <a href="/now" class="mono">/now</a>
+      </div>
+
+      <div class="swiss-links">
+        {
+          LINKS.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              class="swiss-link-row"
+            >
+              <span class="swiss-link-row__name">{link.label}</span>
+              <span class="swiss-link-row__dots" aria-hidden="true"></span>
+              <span class="mono swiss-link-row__handle">{link.handle} ↗</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .swiss-col {
+    max-width: 700px;
+    margin-inline: auto;
+  }
+
+  .swiss-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+    background: var(--surface);
+  }
+
+  .swiss-ripple {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.95;
+  }
+
+  .swiss-hero__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .swiss-hero__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .swiss-crest {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .swiss-crest__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .swiss-name {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+  }
+
+  .swiss-role {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .swiss-icosa-btn {
+    padding: 0.35rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(11, 12, 15, 0.75);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    transition: transform 200ms var(--ease-tactile), border-color 160ms ease, color 160ms ease;
+  }
+
+  .swiss-icosa-btn:hover {
+    border-color: var(--amber-border);
+    color: var(--amber);
+    transform: rotate(15deg);
+  }
+
+  .swiss-icosa-btn:active {
+    transform: rotate(30deg) scale(0.94);
+  }
+
+  .swiss-title {
+    font-size: clamp(2.15rem, 4.4vw, 2.85rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.15rem;
+  }
+
+  .swiss-accent {
+    color: var(--amber);
+    font-style: normal;
+  }
+
+  .swiss-lead {
+    font-size: 1.04rem;
+    line-height: 1.68;
+    color: var(--text-muted);
+    margin-bottom: 1.55rem;
+  }
+
+  .swiss-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  /* Editorial Sections */
+  .swiss-section {
+    margin-top: 3.75rem;
+  }
+
+  .swiss-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border-strong);
+    margin-bottom: 0.25rem;
+  }
+
+  .swiss-head h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .swiss-head a {
+    font-size: 0.78rem;
+    color: var(--amber);
+  }
+
+  .swiss-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.2rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 140ms ease;
+  }
+
+  .swiss-row:hover {
+    background: rgba(236, 240, 248, 0.028);
+  }
+
+  .swiss-row__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .swiss-row__title h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    transition: color 140ms ease;
+  }
+
+  .swiss-row:hover .swiss-row__title h3 {
+    color: var(--amber);
+  }
+
+  .swiss-row__sub {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .swiss-row__desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 50ch;
+  }
+
+  .swiss-row__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .swiss-row__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  .swiss-row__domain {
+    color: var(--text-faint);
+  }
+
+  .swiss-row:hover .swiss-row__domain {
+    color: var(--amber);
+  }
+
+  /* Experience */
+  .swiss-exp-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .swiss-exp-row__period {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    padding-top: 0.15rem;
+  }
+
+  .swiss-exp-row__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .swiss-exp-row__role {
+    color: var(--amber);
+    font-size: 0.92rem;
+  }
+
+  .swiss-exp-row__desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* Dotted leader link list */
+  .swiss-links {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .swiss-link-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.8rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    transition: color 140ms ease;
+  }
+
+  .swiss-link-row__name {
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+
+  .swiss-link-row__dots {
+    flex: 1;
+    height: 1px;
+    background-image: radial-gradient(circle, rgba(232, 238, 248, 0.2) 1px, transparent 1px);
+    background-size: 8px 1px;
+    background-repeat: repeat-x;
+  }
+
+  .swiss-link-row__handle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .swiss-link-row:hover .swiss-link-row__name,
+  .swiss-link-row:hover .swiss-link-row__handle {
+    color: var(--amber);
+  }
+
+  @media (max-width: 640px) {
+    .swiss-hero {
+      padding: 1.4rem;
+    }
+
+    .swiss-row {
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .swiss-row__right {
+      align-items: flex-start;
+    }
+
+    .swiss-exp-row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  // Interactive dot-grid ripple behind the hero band + SFX LED sync
+  (function () {
+    const hero = document.getElementById('swiss-hero');
+    const canvas = document.getElementById('swiss-ripple');
+    const icosaBtn = document.getElementById('swiss-icosa-btn');
+    const sfxBtn = document.getElementById('sfx-toggle-btn');
+    const sfxLed = document.getElementById('sfx-led');
+    if (!hero || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let mx = -999;
+    let my = -999;
+    const ripples = [];
+
+    function resize() {
+      const r = hero.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+    });
+
+    hero.addEventListener('pointerleave', () => {
+      mx = -999;
+      my = -999;
+    });
+
+    function dropRipple(x, y) {
+      ripples.push({ x, y, r: 0, max: 380, alpha: 0.92 });
+    }
+
+    hero.addEventListener('click', (e) => {
+      if (e.target instanceof Element && e.target.closest('a, button')) return;
+      const r = hero.getBoundingClientRect();
+      dropRipple(e.clientX - r.left, e.clientY - r.top);
+      if (window.__amecAudio) window.__amecAudio.play('dot');
+    });
+
+    if (icosaBtn) {
+      icosaBtn.addEventListener('click', () => {
+        const hr = hero.getBoundingClientRect();
+        const br = icosaBtn.getBoundingClientRect();
+        dropRipple(br.left - hr.left + br.width / 2, br.top - hr.top + br.height / 2);
+        if (window.__amecAudio) window.__amecAudio.play('dot');
+      });
+    }
+
+    function syncSfx(on) {
+      if (!sfxBtn || !sfxLed) return;
+      sfxBtn.setAttribute('aria-pressed', String(on));
+      sfxLed.classList.toggle('led--amber', on);
+    }
+    if (window.__amecAudio) syncSfx(window.__amecAudio.isEnabled());
+    if (sfxBtn) sfxBtn.addEventListener('click', () => window.__amecAudio && window.__amecAudio.toggle());
+    window.addEventListener('amec:sfx-change', (e) => syncSfx(Boolean(e.detail && e.detail.enabled)));
+
+    function render() {
+      const r = hero.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].r += 4.5;
+        ripples[i].alpha *= 0.96;
+        if (ripples[i].r > ripples[i].max || ripples[i].alpha < 0.02) ripples.splice(i, 1);
+      }
+
+      const step = 22;
+      for (let y = 14; y < r.height; y += step) {
+        for (let x = 14; x < r.width; x += step) {
+          const md = Math.hypot(mx - x, my - y);
+          let energy = md < 90 ? (1 - md / 90) * 0.55 : 0;
+
+          for (let k = 0; k < ripples.length; k++) {
+            const rp = ripples[k];
+            const dist = Math.abs(Math.hypot(rp.x - x, rp.y - y) - rp.r);
+            if (dist < 28) {
+              energy = Math.max(energy, (1 - dist / 28) * rp.alpha);
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(x, y, 1.15 + energy * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle =
+            energy > 0.08
+              ? `rgba(255, 195, 89, ${0.16 + energy * 0.58})`
+              : 'rgba(232, 238, 248, 0.095)';
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(render);
+  })();
+</script>

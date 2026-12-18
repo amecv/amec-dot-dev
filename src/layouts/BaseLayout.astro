@@ -1,0 +1,119 @@
+---
+import '@fontsource/maple-mono/400.css';
+import '@fontsource/maple-mono/500.css';
+import '@fontsource/maple-mono/400-italic.css';
+import '../styles/global.css';
+import { SITE, LINKS } from '../data/site';
+import CommandBar from '../components/CommandBar.astro';
+import IcosahedronMark from '../components/IcosahedronMark.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  bodyClass?: string;
+}
+
+const {
+  title = `${SITE.name} — ${SITE.role}`,
+  description = SITE.description,
+  currentPath = Astro.url.pathname,
+  bodyClass = '',
+} = Astro.props;
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={`${SITE.url}${currentPath}`} />
+    <meta name="theme-color" content="#101114" />
+  </head>
+  <body class={bodyClass}>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a href="/" class="brand-mark" aria-label="amec.dev home">
+          <IcosahedronMark size={24} class="brand-mark__icon" />
+          <span>{SITE.brand}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a
+            href="/"
+            class="nav-link"
+            aria-current={currentPath === '/' ? 'page' : undefined}
+          >
+            home
+          </a>
+          <a
+            href="/now"
+            class="nav-link"
+            aria-current={currentPath.startsWith('/now') ? 'page' : undefined}
+          >
+            now
+          </a>
+          <a
+            href={SITE.httpixelsUrl}
+            class="nav-link nav-link--hide-sm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            httpixels ↗
+          </a>
+          <button
+            type="button"
+            class="keycap nav-cmd"
+            data-open-command-bar
+            aria-label="Open command bar (Command K)"
+          >
+            <span>⌘K</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <span>© {year} {SITE.name} · built with care on dot-grid paper</span>
+        <div class="footer-links">
+          {
+            LINKS.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </footer>
+
+    <CommandBar />
+
+    <script>
+      import '../scripts/sounds';
+    </script>
+  </body>
+</html>

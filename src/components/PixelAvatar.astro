@@ -1,0 +1,155 @@
+---
+interface Props {
+  size?: number;
+  radius?: string;
+  id?: string;
+}
+
+const { size = 56, radius = '10px', id = 'pixel-avatar' } = Astro.props;
+---
+
+<button
+  type="button"
+  class="pico-avatar"
+  id={id}
+  data-pico-avatar
+  style={`width:${size}px;height:${size}px;border-radius:${radius};`}
+  aria-label="Toggle between dithered portrait and real photo"
+  title="Hover or click to reveal photo"
+>
+  <img
+    src="/images/amec.webp"
+    alt="Portrait of Amec"
+    width={size}
+    height={size}
+    decoding="async"
+  />
+  <canvas width="44" height="44" aria-hidden="true"></canvas>
+</button>
+
+<style>
+  .pico-avatar {
+    position: relative;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-well);
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 238, 0.14),
+      0 6px 16px rgba(0, 0, 0, 0.4);
+    transition: border-color 160ms ease, transform 120ms var(--ease-tactile);
+  }
+
+  .pico-avatar:hover {
+    border-color: var(--amber-border);
+  }
+
+  .pico-avatar:active {
+    transform: scale(0.96);
+  }
+
+  .pico-avatar img,
+  .pico-avatar canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pico-avatar canvas {
+    image-rendering: pixelated;
+    transition: opacity 240ms var(--ease-tactile);
+  }
+
+  .pico-avatar:hover canvas,
+  .pico-avatar[data-photo='true'] canvas {
+    opacity: 0;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    if (window.__picoAvatarInit) return;
+    window.__picoAvatarInit = true;
+
+    const bayer4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ];
+
+    function renderAvatar(btn) {
+      const img = btn.querySelector('img');
+      const canvas = btn.querySelector('canvas');
+      if (!img || !canvas) return;
+
+      function draw() {
+        const w = 64;
+        const h = 64;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+
+        // Match exact object-fit: cover center crop so there is zero zoom/shift on hover
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - side) / 2;
+        const sy = (img.naturalHeight - side) / 2;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, w, h);
+
+        const frame = ctx.getImageData(0, 0, w, h);
+        const d = frame.data;
+
+        // 6-tone obsidian-to-amber ramp so facial features (eyes, glasses, smile) read clearly
+        const ramp = [
+          [16, 17, 20],    // #101114 deep obsidian
+          [46, 40, 34],    // dark charcoal-umber
+          [88, 69, 44],    // deep bronze
+          [144, 108, 56],  // mid amber-bronze
+          [206, 155, 74],  // warm gold
+          [255, 195, 89],  // #ffc359 exact brand amber
+        ];
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+            // Subtle Bayer dither (clean facial clarity, zero heavy checkerboard noise)
+            const dither = ((bayer4[y % 4][x % 4] + 0.5) / 16 - 0.5) * 0.14;
+            const level = Math.min(1, Math.max(0, (lum - 0.08) * 1.18 + dither));
+            const idx = Math.min(ramp.length - 1, Math.max(0, Math.round(level * (ramp.length - 1))));
+            const col = ramp[idx];
+            d[i] = col[0];
+            d[i + 1] = col[1];
+            d[i + 2] = col[2];
+            d[i + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(frame, 0, 0);
+      }
+
+      if (img.complete && img.naturalWidth > 0) draw();
+      else img.addEventListener('load', draw, { once: true });
+
+      btn.addEventListener('click', () => {
+        btn.dataset.photo = String(btn.dataset.photo !== 'true');
+        if (window.__amecAudio) window.__amecAudio.play('key');
+      });
+    }
+
+    document.querySelectorAll('[data-pico-avatar]').forEach(renderAvatar);
+
+    window.addEventListener('amec:toggle-avatar', () => {
+      document.querySelectorAll('[data-pico-avatar]').forEach((btn) => {
+        btn.dataset.photo = String(btn.dataset.photo !== 'true');
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,45 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+  accent?: boolean;
+}
+
+const { size = 24, class: className = '', accent = false } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+  width={size}
+  height={size}
+  fill="none"
+  class={className}
+  aria-hidden="true"
+>
+  <polygon
+    points="50,5 90,28 90,72 50,95 10,72 10,28"
+    fill="#090809"
+  />
+  <g
+    stroke="currentColor"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  >
+    <polygon points="50,9 87,30 87,70 50,91 13,70 13,30" />
+    <polygon
+      points="50,24 72,63 28,63"
+      stroke={accent ? '#f5c26b' : 'currentColor'}
+    />
+    <line x1="50" y1="9" x2="50" y2="24" />
+    <line x1="13" y1="30" x2="50" y2="24" />
+    <line x1="87" y1="30" x2="50" y2="24" />
+    <line x1="13" y1="30" x2="28" y2="63" />
+    <line x1="13" y1="70" x2="28" y2="63" />
+    <line x1="50" y1="91" x2="28" y2="63" />
+    <line x1="87" y1="30" x2="72" y2="63" />
+    <line x1="87" y1="70" x2="72" y2="63" />
+    <line x1="50" y1="91" x2="72" y2="63" />
+  </g>
+</svg>

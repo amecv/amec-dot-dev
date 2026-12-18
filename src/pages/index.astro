@@ -1,0 +1,925 @@
+---
+import '@fontsource/maple-mono/400.css';
+import '@fontsource/maple-mono/500.css';
+import '@fontsource/maple-mono/400-italic.css';
+import '../styles/global.css';
+import CommandBar from '../components/CommandBar.astro';
+import IcosahedronMark from '../components/IcosahedronMark.astro';
+import PixelAvatar from '../components/PixelAvatar.astro';
+import { SITE, PROJECTS, EXPERIENCE, LINKS } from '../data/site';
+
+const manifestoWords =
+  'By day I build HubSpot integrations and internal tools at National Services Group. By night I craft indie software under httpixels — tools shaped like dot-grid notebooks and pocket hardware: structured enough to think clearly, tactile enough to enjoy every click.'.split(
+    ' '
+  );
+
+const workTints: Record<string, string> = {
+  Entries: '#ffc359',
+  Moonbeam: '#c4b5fd',
+  Pushpin: '#f25555',
+};
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.name} — {SITE.role}</title>
+    <meta name="description" content={SITE.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#0b0c0f" />
+  </head>
+  <body class="sotd-body">
+    <!-- Opening Curtain Preloader -->
+    <div id="sotd-curtain" class="sotd-curtain" aria-hidden="true">
+      <div class="curtain-inner">
+        <IcosahedronMark size={44} accent />
+        <div class="curtain-meta mono">
+          <span>amec.dev</span>
+          <span id="curtain-count">00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pinned Full-Viewport Three.js WebGL Stage -->
+    <canvas id="sotd-webgl" class="sotd-webgl" aria-hidden="true"></canvas>
+
+    <!-- Subtle analog vignette & scroll progress hairline -->
+    <div class="sotd-vignette" aria-hidden="true"></div>
+    <div class="hud-progress" aria-hidden="true">
+      <div id="hud-scroll-bar" class="hud-progress__bar"></div>
+    </div>
+
+    <!-- Floating Architectural Header -->
+    <header class="sotd-header">
+      <div class="sotd-wrap sotd-header__inner">
+        <a href="/" class="sotd-brand mono" data-magnetic>
+          <IcosahedronMark size={24} />
+          <span>amec.dev</span>
+        </a>
+
+        <nav class="sotd-nav mono" aria-label="Primary">
+          <a href="#act-works" class="sotd-nav__link">work</a>
+          <a href="#act-experience" class="sotd-nav__link">experience</a>
+          <a href="/now" class="sotd-nav__link">/now</a>
+          <a href="/minimal" class="sotd-nav__link sotd-nav__link--muted">minimal</a>
+        </nav>
+
+        <div class="sotd-hud mono">
+          <span id="hud-clock" class="sotd-hud__clock">--:--</span>
+          <span id="hud-scroll-pct" class="sotd-hud__pct">00%</span>
+          <button
+            type="button"
+            class="keycap sotd-hud__btn"
+            id="sotd-sfx-btn"
+            data-sfx-toggle
+            aria-pressed="true"
+          >
+            <span class="led led--amber" id="sotd-sfx-led" aria-hidden="true"></span>
+            <span>sfx</span>
+          </button>
+          <button type="button" class="keycap sotd-hud__btn" data-open-command-bar data-magnetic>
+            <span>⌘K</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="sotd-main">
+      <!-- ACT I: Monumental Full-Viewport Hero -->
+      <section class="act-hero sotd-wrap" id="act-hero">
+        <div class="hero-content">
+          <div class="hero-id hero-fade">
+            <PixelAvatar size={58} radius="50%" id="sotd-avatar" />
+            <div class="hero-id__text">
+              <span class="hero-id__name">{SITE.name}</span>
+              <span class="hero-id__role mono">{SITE.role}</span>
+            </div>
+          </div>
+
+          <h1 class="hero-display">
+            <span class="hero-line"><span class="hero-line-inner">Calm, <em class="hero-em">tactile</em></span></span>
+            <span class="hero-line"><span class="hero-line-inner">software —</span></span>
+            <span class="hero-line"><span class="hero-line-inner">built with care.</span></span>
+          </h1>
+
+          <p class="hero-sub hero-fade">
+            Full-stack developer by day, indie builder behind
+            <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="inline-link">httpixels</a>
+            by night. Shipping Entries, Moonbeam, and Pushpin.
+          </p>
+
+          <div class="hero-cta hero-fade">
+            <a href="#act-works" class="keycap keycap--amber sotd-cta" data-magnetic>
+              <span class="led led--amber" aria-hidden="true"></span>
+              <span>explore work ↓</span>
+            </a>
+            <a href="/now" class="keycap sotd-cta" data-magnetic>
+              <span class="led led--live" aria-hidden="true"></span>
+              <span>what I’m doing /now</span>
+            </a>
+            <a
+              href={SITE.httpixelsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="keycap sotd-cta"
+              data-magnetic
+            >
+              <span>httpixels.com ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-scroll-hint mono hero-fade">
+          <span>scroll to explore</span>
+          <span class="scroll-line" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <!-- ACT II: Scroll-Scrubbed Word-by-Word Manifesto -->
+      <section class="act-manifesto sotd-wrap" id="act-manifesto" aria-label="About">
+        <div class="manifesto-inner">
+          <div class="act-rule" data-draw-rule></div>
+          <p class="manifesto-text" id="manifesto-text">
+            {
+              manifestoWords.map((word) => (
+                <span class="m-word">{word}{' '}</span>
+              ))
+            }
+          </p>
+        </div>
+      </section>
+
+      <!-- ACT III: Selected Works Stage (3D Tilt + Dynamic WebGL Tint) -->
+      <section class="act-works sotd-wrap" id="act-works" aria-labelledby="sotd-works-heading">
+        <div class="act-head" data-reveal>
+          <h2 id="sotd-works-heading">Selected work</h2>
+          <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="mono">
+            all projects on httpixels.com ↗
+          </a>
+        </div>
+        <div class="act-rule" data-draw-rule></div>
+
+        <div class="works-grid">
+          {
+            PROJECTS.map((project, idx) => {
+              const tint = workTints[project.name] || '#ffc359';
+              const isLive = Boolean(project.href);
+              const Tag = isLive ? 'a' : 'div';
+              return (
+                <Tag
+                  href={project.href}
+                  target={isLive ? '_blank' : undefined}
+                  rel={isLive ? 'noopener noreferrer' : undefined}
+                  class:list={['work-card', !isLive && 'work-card--wip']}
+                  data-work-card
+                  data-tint={tint}
+                  data-reveal
+                  style={`--card-tint: ${tint};`}
+                >
+                  <div class="work-card__spotlight" aria-hidden="true"></div>
+                  <div class="work-card__top mono">
+                    <span>0{idx + 1}</span>
+                    <span class="work-card__status">
+                      <span
+                        class:list={['led', project.name === 'Entries' ? 'led--live' : 'led--amber']}
+                        aria-hidden="true"
+                      ></span>
+                      <span>{project.status}</span>
+                    </span>
+                  </div>
+
+                  <div class="work-card__body">
+                    <div class="work-card__title-row">
+                      <h3>{project.name}</h3>
+                      {isLive ? (
+                        <span class="work-card__arrow mono" aria-hidden="true">↗</span>
+                      ) : (
+                        <span class="work-card__wip-badge mono">in progress</span>
+                      )}
+                    </div>
+                    <p class="work-card__tagline">{project.tagline}</p>
+                    <p class="work-card__desc">{project.description}</p>
+                  </div>
+
+                  <div class="work-card__foot mono">
+                    <div class="work-card__tags">
+                      {project.tags.map((t) => (
+                        <span>{t}</span>
+                      ))}
+                    </div>
+                    <span class="work-card__domain">{project.domainLabel}</span>
+                  </div>
+                </Tag>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <!-- ACT IV: Architectural Experience Timeline -->
+      <section class="act-experience sotd-wrap" id="act-experience" aria-labelledby="sotd-exp-heading">
+        <div class="act-head" data-reveal>
+          <h2 id="sotd-exp-heading">Experience</h2>
+          <a href="https://www.linkedin.com/in/amecv/" target="_blank" rel="noopener noreferrer" class="mono">
+            full timeline on LinkedIn ↗
+          </a>
+        </div>
+        <div class="act-rule" data-draw-rule></div>
+
+        <div class="exp-rows">
+          {
+            EXPERIENCE.map((item) => (
+              <div class="exp-item" data-reveal>
+                <span class="exp-item__period mono">{item.period}</span>
+                <div class="exp-item__main">
+                  <div class="exp-item__head">
+                    <h3>{item.company}</h3>
+                    <span class="exp-item__role">{item.role}</span>
+                  </div>
+                  <p>{item.summary}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- ACT V: Monumental Elsewhere & WebGL Finale -->
+      <section class="act-finale sotd-wrap" id="act-finale" aria-labelledby="sotd-elsewhere-heading">
+        <div class="act-head" data-reveal>
+          <h2 id="sotd-elsewhere-heading">Elsewhere</h2>
+          <a href="/now" class="mono">read /now →</a>
+        </div>
+        <div class="act-rule" data-draw-rule></div>
+
+        <div class="finale-links">
+          {
+            LINKS.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="finale-link"
+                data-reveal
+              >
+                <span class="finale-link__name">{link.label}</span>
+                <span class="finale-link__dots" aria-hidden="true"></span>
+                <span class="finale-link__handle mono">{link.handle} ↗</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="finale-signoff" data-reveal>
+          <div class="finale-wordmark">amec.dev</div>
+          <div class="finale-foot mono">
+            <span>© {year} {SITE.name}</span>
+            <a href="/minimal" class="inline-link">switch to minimal edition →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <CommandBar />
+
+    <script>
+      import '../scripts/sounds';
+      import '../scripts/sotd';
+    </script>
+  </body>
+</html>
+
+<style>
+  .sotd-body {
+    --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    background-color: #0b0c0f;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Opening Curtain */
+  .sotd-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #090a0d;
+    display: grid;
+    place-items: center;
+  }
+
+  .curtain-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .curtain-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #curtain-count {
+    color: var(--amber);
+    min-width: 2.2ch;
+    text-align: right;
+  }
+
+  /* Pinned Three.js WebGL Stage */
+  .sotd-webgl {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .sotd-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 40%, transparent 45%, rgba(7, 8, 11, 0.72) 100%);
+  }
+
+  /* Top 2px Scroll Progress Hairline */
+  .hud-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 60;
+    background: rgba(236, 240, 248, 0.06);
+  }
+
+  .hud-progress__bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--amber) 0%, #ffd88a 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .sotd-wrap {
+    width: min(1160px, calc(100% - 3rem));
+    margin-inline: auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Floating Header */
+  .sotd-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: rgba(11, 12, 15, 0.68);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(236, 240, 248, 0.08);
+  }
+
+  .sotd-header__inner {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .sotd-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .sotd-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .sotd-nav__link {
+    padding: 0.36rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    transition: color 150ms ease, background 150ms ease;
+  }
+
+  .sotd-nav__link:hover {
+    color: var(--text);
+    background: rgba(236, 240, 248, 0.06);
+  }
+
+  .sotd-nav__link--muted {
+    color: var(--text-faint);
+  }
+
+  .sotd-hud {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sotd-hud__pct {
+    color: var(--amber);
+    min-width: 3.2ch;
+    text-align: right;
+  }
+
+  .sotd-hud__btn {
+    padding: 0.36rem 0.58rem;
+    font-size: 0.73rem;
+  }
+
+  /* Main Acts */
+  .sotd-main {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ACT I: Hero */
+  .act-hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6.5rem 0 3.5rem;
+    position: relative;
+  }
+
+  .hero-content {
+    max-width: 680px;
+  }
+
+  .hero-id {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-id__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .hero-id__name {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+  }
+
+  .hero-id__role {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .hero-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.1rem, 8vw, 6.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+
+  .hero-line-inner {
+    display: inline-block;
+  }
+
+  .hero-em {
+    font-style: normal;
+    color: var(--amber);
+  }
+
+  .hero-sub {
+    font-size: clamp(1.05rem, 1.7vw, 1.22rem);
+    line-height: 1.68;
+    color: var(--text-muted);
+    max-width: 48ch;
+    margin-bottom: 2.1rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .sotd-cta {
+    padding: 0.62rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    left: 0;
+    bottom: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .scroll-line {
+    width: 44px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--amber), transparent);
+  }
+
+  /* ACT II: Manifesto */
+  .act-manifesto {
+    padding: 9rem 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .manifesto-inner {
+    max-width: 780px;
+    width: 100%;
+  }
+
+  .manifesto-text {
+    margin-top: 2.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .m-word {
+    display: inline;
+    will-change: opacity;
+  }
+
+  /* Shared Act Headers & Rules */
+  .act-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .act-head h2 {
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 800;
+  }
+
+  .act-head a {
+    font-size: 0.82rem;
+    color: var(--amber);
+  }
+
+  .act-rule {
+    width: 100%;
+    height: 1px;
+    background: var(--border-strong);
+  }
+
+  /* ACT III: Selected Works */
+  .act-works {
+    padding: 6rem 0;
+  }
+
+  .works-grid {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .work-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.65rem;
+    padding: 1.75rem;
+    border-radius: 16px;
+    border: 1px solid rgba(236, 240, 248, 0.11);
+    background: rgba(18, 20, 26, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 245, 255, 0.08),
+      0 20px 50px rgba(0, 0, 0, 0.42);
+    transition: border-color 220ms ease, background 220ms ease;
+    will-change: transform;
+  }
+
+  .work-card:hover {
+    border-color: color-mix(in srgb, var(--card-tint) 55%, transparent);
+    background: rgba(22, 25, 33, 0.84);
+  }
+
+  .work-card__spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--card-tint) 16%, transparent),
+      transparent 70%
+    );
+  }
+
+  .work-card:hover .work-card__spotlight {
+    opacity: 1;
+  }
+
+  .work-card__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .work-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+  }
+
+  .work-card__body {
+    position: relative;
+    flex: 1;
+  }
+
+  .work-card__title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .work-card__title-row h3 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    transition: color 180ms ease;
+  }
+
+  .work-card:hover .work-card__title-row h3 {
+    color: var(--card-tint);
+  }
+
+  .work-card--wip {
+    cursor: default;
+  }
+
+  .work-card__wip-badge {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+    padding: 0.16rem 0.48rem;
+    border-radius: 5px;
+    border: 1px dashed var(--border-strong);
+  }
+
+  .work-card__arrow {
+    font-size: 1.1rem;
+    color: var(--text-faint);
+    transition: transform 200ms var(--ease-tactile), color 180ms ease;
+  }
+
+  .work-card:hover .work-card__arrow {
+    color: var(--card-tint);
+    transform: translate(3px, -3px);
+  }
+
+  .work-card__tagline {
+    font-size: 0.96rem;
+    color: var(--text);
+    opacity: 0.92;
+    margin-bottom: 0.7rem;
+  }
+
+  .work-card__desc {
+    font-size: 0.9rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+
+  .work-card__foot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+  }
+
+  .work-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  .work-card__tags span {
+    padding: 0.16rem 0.45rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(11, 12, 15, 0.55);
+  }
+
+  .work-card__domain {
+    color: var(--text-faint);
+  }
+
+  .work-card:hover .work-card__domain {
+    color: var(--card-tint);
+  }
+
+  /* ACT IV: Experience */
+  .act-experience {
+    padding: 6rem 0;
+  }
+
+  .exp-rows {
+    margin-top: 1rem;
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.75rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-item__period {
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    padding-top: 0.2rem;
+  }
+
+  .exp-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .exp-item__head h3 {
+    font-size: 1.38rem;
+    font-weight: 800;
+  }
+
+  .exp-item__role {
+    font-size: 0.96rem;
+    color: var(--amber);
+  }
+
+  .exp-item__main p {
+    font-size: 0.98rem;
+    color: var(--text-muted);
+    max-width: 58ch;
+  }
+
+  /* ACT V: Finale */
+  .act-finale {
+    padding: 6rem 0 4rem;
+  }
+
+  .finale-links {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .finale-link {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.15rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+    transition: padding-left 220ms var(--ease-tactile), color 160ms ease;
+  }
+
+  .finale-link:hover {
+    padding-left: 0.9rem;
+  }
+
+  .finale-link__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    font-weight: 800;
+  }
+
+  .finale-link__dots {
+    flex: 1;
+    height: 1px;
+    background-image: radial-gradient(circle, rgba(232, 238, 248, 0.22) 1px, transparent 1px);
+    background-size: 10px 1px;
+    background-repeat: repeat-x;
+  }
+
+  .finale-link__handle {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .finale-link:hover .finale-link__name,
+  .finale-link:hover .finale-link__handle {
+    color: var(--amber);
+  }
+
+  .finale-signoff {
+    margin-top: 7rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .finale-wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 11vw, 8.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: rgba(242, 244, 247, 0.92);
+  }
+
+  .finale-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 960px) {
+    .works-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sotd-hud__clock,
+    .sotd-nav {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .sotd-wrap {
+      width: calc(100% - 1.75rem);
+    }
+
+    .act-manifesto {
+      padding: 5.5rem 0;
+    }
+
+    .exp-item {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

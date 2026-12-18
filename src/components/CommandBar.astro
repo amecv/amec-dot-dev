@@ -1,0 +1,434 @@
+---
+import { SITE, PROJECTS, LINKS } from '../data/site';
+
+interface CommandItem {
+  id: string;
+  group: string;
+  label: string;
+  detail: string;
+  href?: string;
+  external?: boolean;
+  action?: 'toggle-sfx' | 'toggle-avatar' | 'clear-grid';
+  keywords: string;
+}
+
+const commands: CommandItem[] = [
+  {
+    id: 'nav-home',
+    group: 'navigate',
+    label: 'Home',
+    detail: '/',
+    href: '/',
+    keywords: 'home index start amec',
+  },
+  {
+    id: 'nav-now',
+    group: 'navigate',
+    label: 'Now',
+    detail: '/now',
+    href: '/now',
+    keywords: 'now current focus status',
+  },
+  {
+    id: 'nav-minimal',
+    group: 'navigate',
+    label: 'Minimal edition',
+    detail: '/minimal',
+    href: '/minimal',
+    keywords: 'minimal swiss simple lite version',
+  },
+  {
+    id: 'nav-httpixels',
+    group: 'navigate',
+    label: 'httpixels',
+    detail: 'httpixels.com',
+    href: SITE.httpixelsUrl,
+    external: true,
+    keywords: 'httpixels studio projects umbrella',
+  },
+  ...PROJECTS.filter((p) => Boolean(p.href)).map((p) => ({
+    id: `proj-${p.name.toLowerCase()}`,
+    group: 'projects',
+    label: p.name,
+    detail: p.domainLabel,
+    href: p.href,
+    external: true,
+    keywords: `${p.name} ${p.tagline} ${p.tags.join(' ')}`,
+  })),
+  ...LINKS.filter((l) => l.label !== 'httpixels').map((l) => ({
+    id: `link-${l.label.toLowerCase()}`,
+    group: 'connect',
+    label: l.label,
+    detail: l.handle,
+    href: l.href,
+    external: l.external,
+    keywords: `${l.label} ${l.handle} social contact`,
+  })),
+  {
+    id: 'act-sfx',
+    group: 'desk',
+    label: 'Toggle keycap sound',
+    detail: 'sfx',
+    action: 'toggle-sfx',
+    keywords: 'sound audio click mechanical mute unmute sfx',
+  },
+  {
+    id: 'act-avatar',
+    group: 'desk',
+    label: 'Toggle pixel / photo portrait',
+    detail: 'avatar',
+    action: 'toggle-avatar',
+    keywords: 'avatar photo portrait dither pixel 8-bit',
+  },
+];
+
+const groups = ['navigate', 'projects', 'connect', 'desk'];
+---
+
+<dialog id="command-bar" class="cmd-dialog" aria-label="Command bar">
+  <div class="cmd-shell panel">
+    <div class="cmd-input-row well">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <input
+        id="cmd-input"
+        type="text"
+        class="cmd-input mono"
+        placeholder="Jump to a page, project, or desk control..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="keycap cmd-esc" data-close-command-bar>esc</button>
+    </div>
+
+    <div id="cmd-list" class="cmd-list" role="listbox">
+      {
+        groups.map((group) => {
+          const items = commands.filter((c) => c.group === group);
+          return (
+            <div class="cmd-group" data-group={group}>
+              <div class="cmd-group-label mono">{group}</div>
+              {items.map((item) => (
+                <button
+                  type="button"
+                  class="cmd-item"
+                  role="option"
+                  data-cmd-item
+                  data-keywords={item.keywords.toLowerCase()}
+                  data-label={item.label.toLowerCase()}
+                  data-href={item.href}
+                  data-external={item.external ? 'true' : 'false'}
+                  data-action={item.action}
+                >
+                  <span class="cmd-item__label">{item.label}</span>
+                  <span class="cmd-item__detail mono">
+                    {item.detail}
+                    {item.external ? ' ↗' : ''}
+                  </span>
+                </button>
+              ))}
+            </div>
+          );
+        })
+      }
+      <div id="cmd-empty" class="cmd-empty mono" hidden>No matching commands.</div>
+    </div>
+
+    <div class="cmd-footer mono">
+      <span><kbd>↑↓</kbd> move</span>
+      <span><kbd>↵</kbd> select</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .cmd-dialog {
+    padding: 0;
+    margin: 12vh auto auto;
+    width: min(560px, calc(100% - 2rem));
+    background: transparent;
+    border: none;
+    color: var(--text);
+    overflow: visible;
+  }
+
+  .cmd-dialog::backdrop {
+    background: rgba(9, 7, 8, 0.74);
+    backdrop-filter: blur(6px);
+  }
+
+  .cmd-shell {
+    padding: 0.75rem;
+    background: #14161b;
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(240, 245, 255, 0.08);
+  }
+
+  .cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .cmd-prompt {
+    color: var(--amber);
+    font-size: 0.92rem;
+    user-select: none;
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .cmd-input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .cmd-esc {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .cmd-list {
+    margin-top: 0.65rem;
+    max-height: min(380px, 52vh);
+    overflow-y: auto;
+    padding-right: 0.15rem;
+  }
+
+  .cmd-group + .cmd-group {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .cmd-group-label {
+    padding: 0.15rem 0.6rem 0.35rem;
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .cmd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+  }
+
+  .cmd-item[hidden],
+  .cmd-group[hidden] {
+    display: none;
+  }
+
+  .cmd-item__label {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .cmd-item__detail {
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .cmd-item[aria-selected='true'],
+  .cmd-item:hover {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+
+  .cmd-item[aria-selected='true'] .cmd-item__label {
+    color: var(--amber);
+  }
+
+  .cmd-item[aria-selected='true'] .cmd-item__detail {
+    color: var(--text-muted);
+  }
+
+  .cmd-empty {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  .cmd-footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.45rem 0.15rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+
+  .cmd-footer kbd {
+    display: inline-block;
+    padding: 0.1rem 0.35rem;
+    margin-right: 0.2rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const dialog = document.getElementById('command-bar');
+    const input = document.getElementById('cmd-input');
+    const empty = document.getElementById('cmd-empty');
+    if (!dialog || !input) return;
+
+    const allItems = Array.from(dialog.querySelectorAll('[data-cmd-item]'));
+    const allGroups = Array.from(dialog.querySelectorAll('.cmd-group'));
+    let activeIndex = 0;
+
+    function getVisibleItems() {
+      return allItems.filter((el) => !el.hidden);
+    }
+
+    function setActive(idx) {
+      const visible = getVisibleItems();
+      visible.forEach((el, i) => {
+        el.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      activeIndex = visible.length ? Math.max(0, Math.min(idx, visible.length - 1)) : 0;
+      const current = visible[activeIndex];
+      if (current) current.scrollIntoView({ block: 'nearest' });
+    }
+
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      allItems.forEach((item) => {
+        const hay = `${item.dataset.label || ''} ${item.dataset.keywords || ''}`;
+        item.hidden = Boolean(q) && !hay.includes(q);
+      });
+
+      allGroups.forEach((group) => {
+        const hasVisible = Array.from(group.querySelectorAll('[data-cmd-item]')).some(
+          (item) => !item.hidden
+        );
+        group.hidden = !hasVisible;
+      });
+
+      const visible = getVisibleItems();
+      if (empty) empty.hidden = visible.length > 0;
+      setActive(0);
+    }
+
+    function openBar() {
+      if (dialog.open) return;
+      input.value = '';
+      filterItems('');
+      dialog.showModal();
+      input.focus();
+    }
+
+    function closeBar() {
+      if (dialog.open) dialog.close();
+    }
+
+    function executeItem(item) {
+      if (!item) return;
+      if (window.__amecAudio) window.__amecAudio.play('key');
+
+      const action = item.dataset.action;
+      if (action === 'toggle-sfx') {
+        if (window.__amecAudio) window.__amecAudio.toggle();
+        closeBar();
+        return;
+      }
+      if (action === 'toggle-avatar') {
+        window.dispatchEvent(new CustomEvent('amec:toggle-avatar'));
+        closeBar();
+        return;
+      }
+      if (action === 'clear-grid') {
+        window.dispatchEvent(new CustomEvent('amec:clear-grid'));
+        closeBar();
+        return;
+      }
+
+      const href = item.dataset.href;
+      const isExternal = item.dataset.external === 'true';
+      closeBar();
+      if (href) {
+        if (isExternal) {
+          window.open(href, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = href;
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-open-command-bar]').forEach((btn) => {
+      btn.addEventListener('click', openBar);
+    });
+
+    dialog.querySelectorAll('[data-close-command-bar]').forEach((btn) => {
+      btn.addEventListener('click', closeBar);
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeBar();
+    });
+
+    allItems.forEach((item) => {
+      item.addEventListener('click', () => executeItem(item));
+      item.addEventListener('mousemove', () => {
+        const visible = getVisibleItems();
+        const idx = visible.indexOf(item);
+        if (idx >= 0) setActive(idx);
+      });
+    });
+
+    input.addEventListener('input', () => filterItems(input.value));
+
+    input.addEventListener('keydown', (e) => {
+      const visible = getVisibleItems();
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (visible.length) setActive((activeIndex + 1) % visible.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeItem(visible[activeIndex]);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) {
+          closeBar();
+        } else {
+          openBar();
+        }
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import * as nowDoc from '../content/now.md';
+
+const { Content, frontmatter } = nowDoc;
+const updated = frontmatter.updated
+  ? new Date(frontmatter.updated).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    })
+  : 'Recently';
+---
+
+<BaseLayout
+  title={`Now — ${SITE.name}`}
+  description="What Amec is currently building and focused on."
+  currentPath="/now"
+>
+  <article class="now-page">
+    <header class="now-header">
+      <div class="now-header__top">
+        <h1 class="now-title">/now</h1>
+        <span class="now-updated mono">
+          <span class="led led--live" aria-hidden="true"></span>
+          <span>updated {updated}</span>
+        </span>
+      </div>
+      <p class="now-sub">What I’m working on and thinking about lately.</p>
+    </header>
+
+    <div class="now-body panel">
+      <Content />
+    </div>
+
+    <div class="now-back">
+      <a href="/" class="keycap">← back home</a>
+      <a href={SITE.httpixelsUrl} target="_blank" rel="noopener noreferrer" class="keycap">
+        httpixels.com ↗
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .now-page {
+    max-width: 700px;
+    margin-inline: auto;
+  }
+
+  .now-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .now-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .now-title {
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 700;
+  }
+
+  .now-updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+  }
+
+  .now-sub {
+    font-size: 1.02rem;
+    color: var(--text-muted);
+  }
+
+  .now-body {
+    padding: 1.75rem 1.85rem;
+  }
+
+  .now-body :global(h2) {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .now-body :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .now-body :global(p) {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .now-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .now-body :global(ul) {
+    margin: 0 0 1.1rem;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .now-body :global(li) {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .now-body :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .now-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.12rem 0.36rem;
+    border-radius: 4px;
+    background: var(--surface-well);
+    border: 1px solid var(--border);
+    color: var(--amber);
+  }
+
+  .now-body :global(a) {
+    color: var(--amber);
+    text-decoration: underline;
+    text-decoration-color: rgba(245, 194, 107, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .now-body :global(a:hover) {
+    color: var(--amber-bright);
+    text-decoration-color: var(--amber-bright);
+  }
+
+  .now-back {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 640px) {
+    .now-body {
+      padding: 1.35rem 1.25rem;
+    }
+  }
+</style>
