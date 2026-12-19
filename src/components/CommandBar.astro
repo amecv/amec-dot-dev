@@ -38,6 +38,15 @@ const commands: CommandItem[] = [
     keywords: 'minimal swiss simple lite version',
   },
   {
+    id: 'nav-blog',
+    group: 'navigate',
+    label: 'Blog',
+    detail: 'blog.amec.dev',
+    href: SITE.blogUrl,
+    external: true,
+    keywords: 'blog writing articles notes posts pushpin',
+  },
+  {
     id: 'nav-httpixels',
     group: 'navigate',
     label: 'httpixels',
@@ -55,7 +64,7 @@ const commands: CommandItem[] = [
     external: true,
     keywords: `${p.name} ${p.tagline} ${p.tags.join(' ')}`,
   })),
-  ...LINKS.filter((l) => l.label !== 'httpixels').map((l) => ({
+  ...LINKS.filter((l) => l.label !== 'httpixels' && l.label !== 'Blog').map((l) => ({
     id: `link-${l.label.toLowerCase()}`,
     group: 'connect',
     label: l.label,

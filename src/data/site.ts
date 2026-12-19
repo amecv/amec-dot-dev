@@ -60,9 +60,10 @@ export const PROJECTS: ProjectItem[] = [
     name: 'Pushpin',
     tagline: 'API-first minimal Markdown blog',
     description:
-      'Publish titled articles, short notes, and static pages with a single HTTP POST on Cloudflare Workers, D1, and R2. Actively in progress.',
-    status: 'in progress',
-    domainLabel: 'in progress · not public yet',
+      'Publish titled articles, short notes, and static pages with a single HTTP POST on Cloudflare Workers, D1, and R2. Open source and self-hostable.',
+    status: 'open source',
+    href: 'https://github.com/amecv/pushpin',
+    domainLabel: 'github.com/amecv/pushpin',
     tags: ['cloudflare', 'markdown', 'api'],
   },
 ];
@@ -89,6 +90,12 @@ export const EXPERIENCE: ExperienceItem[] = [
 ];
 
 export const LINKS: SocialLink[] = [
+  {
+    label: 'Blog',
+    handle: 'blog.amec.dev',
+    href: SITE.blogUrl,
+    external: true,
+  },
   {
     label: 'httpixels',
     handle: 'httpixels.com',

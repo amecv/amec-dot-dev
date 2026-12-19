@@ -71,6 +71,12 @@ const year = new Date().getFullYear();
           <a href="#act-works" class="sotd-nav__link">work</a>
           <a href="#act-experience" class="sotd-nav__link">experience</a>
           <a href="/now" class="sotd-nav__link">/now</a>
+          <a
+            href={SITE.blogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sotd-nav__link"
+          >blog ↗</a>
           <a href="/minimal" class="sotd-nav__link sotd-nav__link--muted">minimal</a>
         </nav>
 
@@ -126,6 +132,15 @@ const year = new Date().getFullYear();
             <a href="/now" class="keycap sotd-cta" data-magnetic>
               <span class="led led--live" aria-hidden="true"></span>
               <span>what I’m doing /now</span>
+            </a>
+            <a
+              href={SITE.blogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="keycap sotd-cta"
+              data-magnetic
+            >
+              <span>blog ↗</span>
             </a>
             <a
               href={SITE.httpixelsUrl}
